@@ -45,9 +45,16 @@ var versionCmd = &cobra.Command{
 	Use:   "version",
 	Short: "Show Meshery CLI and Server versions",
 	Long:  `Version of Meshery command line client - mesheryctl.`,
+	Args:  cobra.NoArgs,
 	Example: `
-// To view the current version and SHA of release binary of mesheryctl client 
+// To view the current version and SHA of release binary of mesheryctl client
 mesheryctl version
+
+// To view the version of a Meshery Server other than the current context's
+mesheryctl version --config ~/.meshery/other-config.yaml
+
+// To view verbose output
+mesheryctl version --verbose
 	`,
 	Annotations: linkDoc,
 	PreRunE: func(cmd *cobra.Command, args []string) error {

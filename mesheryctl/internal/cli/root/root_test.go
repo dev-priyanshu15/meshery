@@ -21,6 +21,35 @@ func resetFlags() {
 	verbose = false
 }
 
+// TestVersionCmdRejectsPositionalArgs pins `mesheryctl version` to cobra.NoArgs.
+// The command takes no operands, so a stray argument is a typo the user should
+// hear about rather than have silently ignored. Args is called directly instead
+// of executing the command so the check stays a unit test: RootCmd.Execute()
+// would run PreRunE, which loads the meshconfig and reaches the server.
+func TestVersionCmdRejectsPositionalArgs(t *testing.T) {
+	tests := []struct {
+		name    string
+		args    []string
+		wantErr bool
+	}{
+		{name: "no arguments", args: []string{}, wantErr: false},
+		{name: "one argument", args: []string{"randomArg"}, wantErr: true},
+		{name: "several arguments", args: []string{"randomArg", "anotherArg"}, wantErr: true},
+	}
+
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			err := versionCmd.Args(versionCmd, tt.args)
+			if tt.wantErr && err == nil {
+				t.Errorf("versionCmd.Args(%q) = nil, want an error", tt.args)
+			}
+			if !tt.wantErr && err != nil {
+				t.Errorf("versionCmd.Args(%q) = %v, want nil", tt.args, err)
+			}
+		})
+	}
+}
+
 func TestRootCmdIntegration(t *testing.T) {
 	if testing.Short() {
 		t.Skip("skipping integration test")
